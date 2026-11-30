@@ -54,6 +54,6 @@ Arena final con pilares y el núcleo en el centro. El jefe tiene 600 de salud y 
 ## Creadores
 
 | Nombre | Código | Correo UTP |
-| ------------ | ------ | ----------- | -------------- |
-| Juan Sebastián Salazar Sánchez | 1089935316 | juan.salazar11@utp.edu.co | 
-| Juan David Rubio Suaza | 1057095093 | juan.rubio1@utp.edu.co | 
+| ------------ | ------ | ----------- | -------------- 
+| Juan Sebastián Salazar Sánchez | 1089935316 | juan.salazar11@utp.edu.co 
+| Juan David Rubio Suaza | 1057095093 | juan.rubio1@utp.edu.co 
