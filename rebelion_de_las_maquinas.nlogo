@@ -131,8 +131,11 @@ end
 to jugar
   ;; 1. apuntar con el mouse y disparar
   if mouse-inside? [
+    ;; Leer las coordenadas del mouse desde el observador.
+    let mx mouse-xcor
+    let my mouse-ycor
     ask yo [
-      if (distancexy mouse-xcor mouse-ycor) > 0.1 [ facexy mouse-xcor mouse-ycor ]
+      if (distancexy mx my) > 0.1 [ facexy mx my ]
     ]
   ]
   if enfriamiento > 0 [ set enfriamiento (enfriamiento - 1) ]
@@ -352,6 +355,8 @@ to construir-nivel-5
   crear-estacion -14 0 false
   crear-estacion 14 -10 false
   crear-enemigos 2 (escalar 2)
+  ;; El núcleo se destruye después de derrotar al guardián.
+  crear-objetivo-en 0 0 "nucleo" 300
   create-robots 1 [
     iniciar-robot 4
     setxy 12 4
@@ -392,7 +397,7 @@ to-report texto-historia [n]
   if n = 5 [
     report (word "NIVEL 5 - NÚCLEO DE INTELIGENCIA ARTIFICIAL\n\n"
       "La red está cortada. Solo queda el núcleo y su guardián: el jefe de la rebelión. No hay vuelta atrás.\n\n"
-      "OBJETIVO: derrota al jefe (tiene 3 fases) y destruye el núcleo para detener la rebelión de las máquinas.")
+      "OBJETIVO: derrota al guardián (tiene 3 fases) y después destruye el núcleo para detener la rebelión de las máquinas.")
   ]
   report ""
 end
@@ -444,6 +449,12 @@ to crear-objetivo-en [x y tp vid]
       set color green
       set size 2.5
     ]
+    if tp = "nucleo" [
+      set shape "target"
+      set color magenta
+      set size 3.5
+      set label (round hp-obj)
+    ]
   ]
 end
 
@@ -459,6 +470,7 @@ to dano-objetivo [d]
       avisar "Línea de producción destruida (+3 componentes)"
     ]
     if tipo-obj = "sensor" [ avisar "Sensor de vigilancia destruido" ]
+    if tipo-obj = "nucleo" [ avisar "¡Núcleo de IA destruido!" ]
     die
   ]
 end
@@ -947,7 +959,7 @@ to morir-robot
   ]
   if tipo = 4 [
     set puntuacion (puntuacion + 100)
-    set estado "victoria"
+    avisar "Guardián derrotado. ¡Ahora destruye el núcleo!"
   ]
   die
 end
@@ -984,7 +996,7 @@ to mover-balas
         ask r [ recibir-dano d ]
         set fin? true
       ] [
-        let o (one-of objetivos with [ ((tipo-obj = "sensor") or (tipo-obj = "fabrica")) and ((distance myself) < 1.5) ])
+        let o (one-of objetivos with [ ((tipo-obj = "sensor") or (tipo-obj = "fabrica") or (tipo-obj = "nucleo")) and ((distance myself) < 1.5) ])
         if o != nobody [
           ask o [ dano-objetivo d ]
           set fin? true
@@ -1112,7 +1124,13 @@ to comprobar-objetivo
       stop
     ]
   ]
-  ;; Nivel 5: la victoria se activa al destruir al jefe (ver morir-robot)
+  ;; Nivel 5: primero se derrota al guardián y después se destruye el núcleo.
+  if nivel = 5 [
+    if (not any? robots with [ tipo = 4 ]) and
+       (not any? objetivos with [ tipo-obj = "nucleo" ]) [
+      set estado "victoria"
+    ]
+  ]
 end
 
 to completar-nivel
@@ -1180,7 +1198,11 @@ to-report texto-objetivo
     report (word "Terminales hackeadas: " terminales-activas " / 3")
   ]
   if nivel = 5 [
-    report "Destruye al jefe de la rebelión"
+    ifelse any? robots with [ tipo = 4 ] [
+      report "Derrota al guardián del núcleo"
+    ] [
+      report "Destruye el núcleo de IA"
+    ]
   ]
   report ""
 end
