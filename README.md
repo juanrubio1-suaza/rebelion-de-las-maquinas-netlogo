@@ -24,7 +24,7 @@ El jugador es uno de los últimos humanos. Debe atravesar cinco territorios domi
 
 Notas: las mejoras (blindaje, movilidad, potencia, cargador ampliado y regeneración) se compran en las estaciones con metal y energía, y se conservan entre niveles. Los robots pueden soltar recursos al ser destruidos.
 
-## Niveles
+## Niveles.
 
 ### Nivel 1 — Ciudad en ruinas
 El jugador despierta entre edificios destruidos. Pocos robots exploradores y algunos de combate, recursos abundantes y la primera estación de mejoras. Se pasa de nivel eliminando a todos los robots y llegando al punto de extracción.
