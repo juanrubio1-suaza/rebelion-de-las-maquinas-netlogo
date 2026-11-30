@@ -1126,9 +1126,12 @@ to comprobar-objetivo
   ]
   ;; Nivel 5: primero se derrota al guardián y después se destruye el núcleo.
   if nivel = 5 [
-    if (not any? robots with [ tipo = 4 ]) and
-       (not any? objetivos with [ tipo-obj = "nucleo" ]) [
-      set estado "victoria"
+    let guardianes robots with [ tipo = 4 ]
+    let nucleos objetivos with [ tipo-obj = "nucleo" ]
+    if (not any? guardianes) [
+      if (not any? nucleos) [
+        set estado "victoria"
+      ]
     ]
   ]
 end
@@ -1198,7 +1201,8 @@ to-report texto-objetivo
     report (word "Terminales hackeadas: " terminales-activas " / 3")
   ]
   if nivel = 5 [
-    ifelse any? robots with [ tipo = 4 ] [
+    let guardianes robots with [ tipo = 4 ]
+    ifelse any? guardianes [
       report "Derrota al guardián del núcleo"
     ] [
       report "Destruye el núcleo de IA"
