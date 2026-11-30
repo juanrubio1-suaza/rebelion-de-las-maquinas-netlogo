@@ -55,7 +55,7 @@ globals [
   fase-jefe
 ]
 
-patches-own [ obstaculo? peligro? color-base dist-jug ]
+patches-own [ obstaculo? peligro? color-base dist-jug neon? ]
 robots-own [ tipo hp hp-max dano vel cd-ataque espera-ataque espera-disparo espera-area espera-spawn rango dispara? ]
 balas-own [ dmg restante ]
 balas-enemigas-own [ dmg-e restante-e ]
@@ -72,6 +72,7 @@ to setup
   ask patches [
     set obstaculo? false
     set peligro? false
+    set neon? false
     set color-base 0
     set dist-jug 9999
   ]
@@ -159,7 +160,7 @@ end
 
 to actualizar-visual
   ask yo [
-    ifelse destello > 0 [ set color red ] [ set color white ]
+    ifelse destello > 0 [ set color red ] [ set color 53 ]
   ]
   if destello > 0 [ set destello (destello - 1) ]
   ask efectos [
@@ -172,6 +173,31 @@ to actualizar-visual
     if (tiempo-juego mod 30) = 0 [
       set salud (min (list salud-max (salud + (item 4 mejoras))))
     ]
+  ]
+  ;; ----- efectos visuales: neón, pulsos y parpadeos -----
+  if (tiempo-juego mod 10) = 0 [
+    ;; niveles 1 y 3: fuego y chispas (parpadeo aleatorio)
+    if (nivel = 1) or (nivel = 3) [
+      ask patches with [ neon? ] [ set pcolor (color-base - (random-float 2.5)) ]
+    ]
+    ;; niveles 4 y 5: neón que pulsa
+    if (nivel = 4) or (nivel = 5) [
+      let k (ifelse-value ((tiempo-juego mod 20) = 0) [ 0 ] [ 2 ])
+      ask patches with [ neon? ] [ set pcolor (color-base - k) ]
+    ]
+  ]
+  ask objetivos with [ tipo-obj = "nucleo" ] [
+    set size (3.5 + (0.35 * (sin (tiempo-juego * 14))))
+    set color (ifelse-value ((tiempo-juego mod 24) < 12) [ magenta ] [ pink ])
+  ]
+  ask objetivos with [ tipo-obj = "sensor" ] [
+    set color (ifelse-value ((tiempo-juego mod 20) < 10) [ red ] [ orange ])
+  ]
+  ask objetivos with [ tipo-obj = "extraccion" ] [
+    set size (2.5 + (0.4 * (sin (tiempo-juego * 10))))
+  ]
+  ask robots with [ tipo = 4 ] [
+    set size (4 + (0.25 * (sin (tiempo-juego * 10))))
   ]
 end
 
@@ -203,6 +229,7 @@ to cargar-nivel [n]
   ask patches [
     set obstaculo? false
     set peligro? false
+    set neon? false
     set color-base 0
     set pcolor 0
     set dist-jug 9999
@@ -228,15 +255,62 @@ to crear-jugador
   create-jugadores 1 [
     set yo self
     setxy -18 -13
-    set shape "soldado"
-    set color white
-    set size 1.6
+    set shape "comando"
+    set color 53
+    set size 1.8
     set heading 0
   ]
 end
 
 to fondo [c]
   ask patches [
+    set color-base c
+    set pcolor c
+  ]
+end
+
+;; Suelo tecnológico: color base con líneas de cuadrícula cada 5 parches
+to fondo-tech [c l]
+  ask patches [
+    ifelse ((pxcor mod 5) = 0) or ((pycor mod 5) = 0) [ set color-base l ] [ set color-base c ]
+    set pcolor color-base
+  ]
+end
+
+;; Manchas decorativas en el suelo (escombros, charcos, etc.)
+to manchas [n c]
+  repeat n [
+    ask (one-of patches with [ not obstaculo? ]) [
+      set color-base c
+      set pcolor c
+    ]
+  ]
+end
+
+;; Puntos que parpadean en el suelo (fuegos, hornos)
+to fuegos [n c]
+  repeat n [
+    ask (one-of patches with [ (not obstaculo?) and (not peligro?) ]) [
+      set neon? true
+      set color-base c
+      set pcolor c
+    ]
+  ]
+end
+
+;; Borde luminoso en los obstáculos
+to bordes-neon [c]
+  ask patches with [ obstaculo? and (any? neighbors4 with [ not obstaculo? ]) ] [
+    set neon? true
+    set color-base c
+    set pcolor c
+  ]
+end
+
+;; Marco luminoso alrededor del mapa
+to marco [c]
+  ask patches with [ ((pxcor = min-pxcor) or (pxcor = max-pxcor) or (pycor = min-pycor) or (pycor = max-pycor)) and (not obstaculo?) ] [
+    set neon? true
     set color-base c
     set pcolor c
   ]
@@ -250,28 +324,34 @@ to bloque [x1 y1 x2 y2 c]
   ]
 end
 
+;; Zona eléctrica con franjas amarillas y negras de peligro
 to zona-peligro [x1 y1 x2 y2]
   ask patches with [ (pxcor >= x1) and (pxcor <= x2) and (pycor >= y1) and (pycor <= y2) and (not obstaculo?) ] [
     set peligro? true
-    set color-base 27
-    set pcolor 27
+    set neon? true
+    ifelse ((pxcor + pycor) mod 2) = 0 [ set color-base 45 ] [ set color-base 3 ]
+    set pcolor color-base
   ]
 end
 
-;; ---------- Nivel 1: Ciudad en ruinas ----------
+;; ---------- Nivel 1: Ciudad en ruinas (fuegos y escombros) ----------
 to construir-nivel-1
   set nombre-nivel "Ciudad en ruinas"
-  fondo 2
-  bloque -14 -9 -10 -4 6
-  bloque -6 3 -2 9 6
-  bloque 2 -10 6 -5 6
-  bloque 9 3 13 8 6
-  bloque -18 5 -13 11 6
-  bloque 14 -13 18 -7 6
-  bloque 0 10 6 14 6
-  bloque 15 0 17 2 6
-  bloque -9 -15 -7 -12 6
-  bloque 3 0 5 2 6
+  fondo-tech 1 3
+  manchas 70 4
+  bloque -14 -9 -10 -4 5
+  bloque -6 3 -2 9 5
+  bloque 2 -10 6 -5 5
+  bloque 9 3 13 8 5
+  bloque -18 5 -13 11 5
+  bloque 14 -13 18 -7 5
+  bloque 0 10 6 14 5
+  bloque 15 0 17 2 5
+  bloque -9 -15 -7 -12 5
+  bloque 3 0 5 2 5
+  fuegos 8 25
+  bordes-neon 25
+  marco 15
   calcular-campo
   crear-estacion -9 0 false
   crear-enemigos 1 (escalar 5)
@@ -281,14 +361,17 @@ end
 ;; ---------- Nivel 2: Bosque contaminado (niebla, oleadas, sensores) ----------
 to construir-nivel-2
   set nombre-nivel "Bosque contaminado"
-  fondo 52
+  fondo-tech 51 52
+  manchas 30 62
   set niebla? true
   set vision 10
   repeat 34 [
     let x ((random 35) - 14)
     let y ((random 28) - 12)
-    bloque x y (x + (random 2)) (y + (random 2)) 56
+    bloque x y (x + (random 2)) (y + (random 2)) 54
   ]
+  bordes-neon 63
+  marco 64
   calcular-campo
   crear-objetivo-en 14 12 "sensor" 50
   crear-objetivo-en -12 8 "sensor" 50
@@ -302,20 +385,23 @@ end
 ;; ---------- Nivel 3: Complejo industrial (zonas eléctricas, fábricas) ----------
 to construir-nivel-3
   set nombre-nivel "Complejo industrial"
-  fondo 3
-  bloque -12 -9 -8 -6 36
-  bloque -13 -2 -9 1 36
-  bloque -4 6 0 8 36
-  bloque 4 -10 8 -7 36
-  bloque 10 -3 14 0 36
-  bloque 12 6 16 9 36
-  bloque -17 5 -14 12 36
-  bloque 2 0 4 4 36
-  bloque -4 -13 -2 -10 36
+  fondo-tech 2 4
+  bloque -12 -9 -8 -6 33
+  bloque -13 -2 -9 1 33
+  bloque -4 6 0 8 33
+  bloque 4 -10 8 -7 33
+  bloque 10 -3 14 0 33
+  bloque 12 6 16 9 33
+  bloque -17 5 -14 12 33
+  bloque 2 0 4 4 33
+  bloque -4 -13 -2 -10 33
   zona-peligro -6 -3 -3 3
   zona-peligro 6 2 9 5
   zona-peligro 0 -15 6 -13
   zona-peligro 15 11 19 13
+  fuegos 8 25
+  bordes-neon 25
+  marco 45
   calcular-campo
   crear-objetivo-en 17 14 "fabrica" 90
   crear-objetivo-en -12 13 "fabrica" 90
@@ -327,11 +413,13 @@ end
 ;; ---------- Nivel 4: Torre de comunicaciones (pasillos, tiradores, refuerzos) ----------
 to construir-nivel-4
   set nombre-nivel "Torre de comunicaciones"
-  fondo 101
-  bloque -20 -8 8 -7 96
-  bloque -8 -2 20 -1 96
-  bloque -20 4 8 5 96
-  bloque -8 10 20 11 96
+  fondo-tech 100 102
+  bloque -20 -8 8 -7 103
+  bloque -8 -2 20 -1 103
+  bloque -20 4 8 5 103
+  bloque -8 10 20 11 103
+  bordes-neon 85
+  marco 95
   calcular-campo
   crear-objetivo-en 16 -5 "terminal" 0
   crear-objetivo-en -16 2 "terminal" 0
@@ -345,12 +433,14 @@ end
 ;; ---------- Nivel 5: Núcleo de IA (jefe final) ----------
 to construir-nivel-5
   set nombre-nivel "Núcleo de IA"
-  fondo 1
-  bloque -9 -7 -7 -5 116
-  bloque 7 -7 9 -5 116
-  bloque -9 5 -7 7 116
-  bloque 7 5 9 7 116
-  bloque -2 -2 2 2 125
+  fondo-tech 0 111
+  bloque -9 -7 -7 -5 113
+  bloque 7 -7 9 -5 113
+  bloque -9 5 -7 7 113
+  bloque 7 5 9 7 113
+  bloque -2 -2 2 2 121
+  bordes-neon 125
+  marco 115
   calcular-campo
   crear-estacion -14 0 false
   crear-estacion 14 -10 false
@@ -363,8 +453,9 @@ to construir-nivel-5
   ]
 end
 
+;; La cantidad de enemigos crece con la dificultad y con el nivel
 to-report escalar [n]
-  report (max (list 1 (round (n * (1 + (0.25 * (dificultad - 1)))))))
+  report (max (list 1 (round (n * (1 + (0.25 * (dificultad - 1))) * (1 + (0.1 * (nivel - 1)))))))
 end
 
 to-report texto-historia [n]
@@ -464,6 +555,8 @@ to dano-objetivo [d]
   hatch-efectos 1 [ iniciar-efecto 6 0.6 yellow ]
   if hp-obj <= 0 [
     hatch-efectos 1 [ iniciar-efecto 16 2.5 orange ]
+    hatch-efectos 1 [ iniciar-efecto 22 1.2 red ]
+    hatch-efectos 1 [ iniciar-efecto 10 3.5 yellow ]
     set puntuacion (puntuacion + 50)
     if tipo-obj = "fabrica" [
       set inv-componentes (inv-componentes + 3)
@@ -624,6 +717,8 @@ to disparar
     ] [
       crear-bala ang dm alc
     ]
+    ;; fogonazo del arma
+    ask yo [ hatch-efectos 1 [ iniciar-efecto 3 0.4 (item (arma - 1) [yellow cyan orange]) ] ]
   ]
 end
 
@@ -776,11 +871,11 @@ to oleada [cant tp]
   avisar "¡Llegan refuerzos de las máquinas!"
 end
 
-;; tipo 1 explorador, 2 combate, 3 pesado, 4 jefe
+;; tipo 1 dron explorador, 2 centinela de combate, 3 titán pesado, 4 guardián (jefe)
 to iniciar-robot [tp]
-  let f (1 + (0.15 * (dificultad - 1)))
+  let f (1 + (0.15 * (dificultad - 1)) + (0.06 * (nivel - 1)))
   set tipo tp
-  set shape "robot"
+  set shape (item (tp - 1) ["dron" "centinela" "titan" "guardian"])
   set hidden? false
   set label ""
   set heading 0
@@ -793,8 +888,8 @@ to iniciar-robot [tp]
     set hp 20
     set dano 3
     set vel (0.14 * f)
-    set size 1.0
-    set color orange
+    set size 1.1
+    set color 25
     set cd-ataque 35
     set rango 20
   ]
@@ -802,8 +897,8 @@ to iniciar-robot [tp]
     set hp 45
     set dano 6
     set vel (0.09 * f)
-    set size 1.2
-    set color red
+    set size 1.4
+    set color 13
     set cd-ataque 40
     set rango 18
     if nivel >= 4 [ set dispara? true ]
@@ -812,7 +907,7 @@ to iniciar-robot [tp]
     set hp 110
     set dano 12
     set vel (0.05 * f)
-    set size 1.8
+    set size 2.0
     set color violet
     set cd-ataque 50
     set rango 16
@@ -825,6 +920,11 @@ to iniciar-robot [tp]
     set color cyan
     set cd-ataque 45
     set rango 99
+  ]
+  ;; los robots normales se vuelven más resistentes y dañinos en cada nivel
+  if tp != 4 [
+    set hp (round (hp * (1 + (0.12 * (nivel - 1)))))
+    set dano (dano * (1 + (0.08 * (nivel - 1))))
   ]
   set hp-max hp
 end
@@ -902,7 +1002,14 @@ to comportamiento-jefe [d]
   let fase 1
   if frac <= 0.7 [ set fase 2 ]
   if frac <= 0.35 [ set fase 3 ]
+  ;; aviso épico al cambiar de fase
+  if fase > fase-jefe [
+    avisar (word "¡EL GUARDIÁN ENTRA EN FASE " fase "!")
+    hatch-efectos 1 [ iniciar-efecto 24 3 red ]
+  ]
   set fase-jefe fase
+  ;; el jefe cambia de color con cada fase: cian, naranja, rojo
+  set color (item (fase - 1) [cyan orange red])
   set label (round hp)
   perseguir ((item (fase - 1) [0.05 0.06 0.09]) * (1 + (0.15 * (dificultad - 1))))
   if (fase >= 2) and (d > 0.1) [
@@ -932,7 +1039,7 @@ to disparar-enemigo [ang dm]
   hatch-balas-enemigas 1 [
     set heading ang
     set shape "dot"
-    set color yellow
+    set color red
     set size 0.9
     set hidden? false
     set label ""
@@ -950,7 +1057,15 @@ end
 to morir-robot
   set eliminados (eliminados + 1)
   set puntuacion (puntuacion + (item (tipo - 1) [10 25 50 250]))
+  ;; explosión en capas
   hatch-efectos 1 [ iniciar-efecto 14 1.5 orange ]
+  hatch-efectos 1 [ iniciar-efecto 9 0.8 red ]
+  hatch-efectos 1 [ iniciar-efecto 20 0.5 yellow ]
+  if tipo >= 3 [ hatch-efectos 1 [ iniciar-efecto 22 3 red ] ]
+  if tipo = 4 [
+    hatch-efectos 1 [ iniciar-efecto 30 4 orange ]
+    hatch-efectos 1 [ iniciar-efecto 26 2 yellow ]
+  ]
   if (tipo != 4) and ((random 100) < 45) [
     hatch-recursos 1 [
       set tipo-rec tipo-recurso-aleatorio
@@ -1056,8 +1171,10 @@ to eventos-nivel
 
   ;; Nivel 2: niebla y oleadas
   if nivel = 2 [
-    ask patches [
-      ifelse (distance yo) <= vision [ set pcolor color-base ] [ set pcolor 0 ]
+    if (tiempo-nivel mod 3) = 0 [
+      ask patches [
+        ifelse (distance yo) <= vision [ set pcolor color-base ] [ set pcolor 0 ]
+      ]
     ]
     ask robots [ set hidden? ((distance yo) > vision) ]
     ask recursos [ set hidden? ((distance yo) > vision) ]
@@ -1639,29 +1756,62 @@ La inteligencia artificial creada para proteger a la humanidad decidió que los 
 
 ## NIVELES
 
-1. Ciudad en ruinas: elimina a los robots y llega al punto de extracción.
-2. Bosque contaminado: niebla, oleadas y estaciones ocultas; destruye 3 sensores.
-3. Complejo industrial: zonas eléctricas, robots pesados y fábricas que generan robots; destruye 2 líneas de producción.
-4. Torre de comunicaciones: pasillos, robots que disparan y refuerzos periódicos; hackea 3 terminales.
-5. Núcleo de IA: jefe final con 3 fases.
+1. Ciudad en ruinas: suelo oscuro con cuadrícula, fuegos y bordes naranja; elimina a los robots y llega al punto de extracción.
+2. Bosque contaminado: niebla, charcos tóxicos, árboles con brillo verde, oleadas y estaciones ocultas; destruye 3 sensores.
+3. Complejo industrial: zonas eléctricas con franjas de peligro, hornos y chispas, robots pesados y fábricas que generan robots; destruye 2 líneas de producción.
+4. Torre de comunicaciones: pasillos con neón cian que pulsa, robots que disparan y refuerzos periódicos; hackea 3 terminales.
+5. Núcleo de IA: suelo negro con neón violeta y magenta, núcleo que late y jefe final con 3 fases (cambia de color en cada fase).
 
 ## SISTEMAS
 
-- Armas: rifle (equilibrado), cañón de energía (alto daño), escopeta de plasma (corta distancia). Munición limitada y recarga.
-- Robots: explorador (rápido y débil), combate (estándar), pesado (lento y resistente), jefe.
+- Armas: rifle (equilibrado), cañón de energía (alto daño), escopeta de plasma (corta distancia). Munición limitada y recarga. Cada disparo tiene fogonazo.
+- Robots: dron explorador (rápido y débil), centinela de combate (estándar, dispara desde el nivel 4), titán pesado (lento y resistente), guardián (jefe). Las explosiones son más grandes cuanto más fuerte es el robot.
 - Recursos aleatorios: munición, botiquín, energía, metal y componentes. Algunos robots los sueltan al morir.
 - Estaciones de mejora (tecla E): blindaje, movilidad, potencia de armas, cargador ampliado y regeneración (hasta nivel 3 cada una). Las mejoras se conservan entre niveles.
 - IA de enemigos: calculan un campo de distancias hacia el jugador (búsqueda en anchura sobre los parches) y avanzan por el vecino con menor distancia, así rodean los obstáculos.
+- Dificultad progresiva: en cada nivel hay más robots, y los robots normales son más rápidos, resistentes y dañinos.
 @#$#@#$#@
 default
 true
 0
 Polygon -7500403 true true 150 5 40 250 150 205 260 250
 
+centinela
+true
+0
+Rectangle -7500403 true false 140 0 160 70
+Rectangle -7500403 true false 100 255 140 295
+Rectangle -7500403 true false 160 255 200 295
+Rectangle -7500403 true true 95 90 205 260
+Polygon -7500403 true true 25 90 100 80 100 170 45 195
+Polygon -7500403 true true 275 90 200 80 200 170 255 195
+Polygon -2674135 true false 25 90 5 40 50 85
+Polygon -2674135 true false 275 90 295 40 250 85
+Rectangle -7500403 true true 115 45 185 100
+Rectangle -1184463 true false 125 60 175 78
+Circle -1184463 true false 133 135 34
+Circle -16777216 true false 141 143 18
+
 circle
 false
 0
 Circle -7500403 true true 0 0 300
+
+comando
+true
+0
+Rectangle -16777216 true false 135 0 165 140
+Rectangle -16777216 true false 110 235 190 280
+Rectangle -7500403 true true 75 120 225 250
+Circle -7500403 true true 45 120 70
+Circle -7500403 true true 185 120 70
+Polygon -7500403 true true 60 160 95 140 145 95 150 125 100 185
+Polygon -7500403 true true 240 160 205 140 155 95 150 125 200 185
+Circle -955883 true false 118 82 30
+Circle -955883 true false 152 82 30
+Circle -10899396 true false 105 150 90
+Circle -16777216 false false 105 150 90
+Rectangle -1184463 true false 130 172 170 182
 
 cross
 false
@@ -1673,6 +1823,19 @@ dot
 false
 0
 Circle -7500403 true true 90 90 120
+
+dron
+true
+0
+Polygon -7500403 true true 130 130 20 40 45 20 160 120
+Polygon -7500403 true true 170 130 280 40 255 20 140 120
+Polygon -7500403 true true 130 170 20 260 45 280 160 180
+Polygon -7500403 true true 170 170 280 260 255 280 140 180
+Circle -7500403 true true 90 90 120
+Circle -16777216 true false 112 112 76
+Circle -2674135 true false 126 126 48
+Circle -1 true false 142 142 16
+Polygon -2674135 true false 150 0 128 70 172 70
 
 estacion
 false
@@ -1693,6 +1856,16 @@ Rectangle -16777216 true false 225 30 255 120
 Rectangle -1184463 true false 60 180 100 220
 Rectangle -1184463 true false 130 180 170 220
 Rectangle -1184463 true false 200 180 240 220
+
+guardian
+false
+0
+Polygon -7500403 true true 150 0 180 65 245 20 225 95 300 110 240 150 300 190 225 205 245 280 180 235 150 300 120 235 55 280 75 205 0 190 60 150 0 110 75 95 55 20 120 65
+Circle -16777216 true false 55 55 190
+Circle -7500403 true true 75 75 150
+Circle -16777216 true false 95 95 110
+Circle -2674135 true false 115 115 70
+Circle -16777216 true false 136 136 28
 
 robot
 false
@@ -1746,6 +1919,20 @@ Rectangle -7500403 true true 45 45 255 195
 Rectangle -16777216 true false 70 70 230 170
 Rectangle -7500403 true true 120 195 180 240
 Rectangle -7500403 true true 75 240 225 270
+
+titan
+true
+0
+Polygon -7500403 true true 60 85 100 55 130 85 170 85 200 55 240 85 280 180 220 285 80 285 20 180
+Polygon -7500403 true false 20 180 0 100 50 90 70 150
+Polygon -7500403 true false 280 180 300 100 250 90 230 150
+Polygon -2674135 true false 100 55 115 0 130 85
+Polygon -2674135 true false 200 55 185 0 170 85
+Circle -16777216 true false 95 120 110
+Circle -2674135 true false 120 145 60
+Circle -1 true false 141 166 18
+Polygon -2674135 true false 105 95 140 108 130 120 100 112
+Polygon -2674135 true false 195 95 160 108 170 120 200 112
 
 triangle
 false
