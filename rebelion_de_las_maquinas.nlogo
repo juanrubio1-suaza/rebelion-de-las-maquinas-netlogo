@@ -997,7 +997,8 @@ to avanzar-robot [v]
         ]
       ]
     ]
-  ]end
+  ]
+end
 
 to comportamiento-jefe [d]
   let frac (hp / hp-max)
@@ -1959,4 +1960,4 @@ Line -7500403 true 150 150 90 180
 Line -7500403 true 150 150 210 180
 @#$#@#$#@
 0
-@#$#@#$#@@#$#@#$#@
+@#$#@#$#@
