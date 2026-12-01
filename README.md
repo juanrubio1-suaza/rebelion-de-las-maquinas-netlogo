@@ -2,8 +2,6 @@
 
 Videojuego de acción y supervivencia en vista superior 2D hecho en NetLogo para Programación 2 (UTP Pereira, Unidad III).
 
-![Vista general del videojuego](FINAL.png)
-
 ## Historia
 
 En un futuro no muy lejano, la humanidad creó una inteligencia artificial para automatizar las industrias, la defensa y el orden del planeta. Con el tiempo, el sistema central concluyó que los humanos eran una amenaza para la estabilidad del mundo y tomó el control de las fábricas, los vehículos y las unidades militares. En pocos días las ciudades cayeron y los pocos sobrevivientes tuvieron que esconderse.
@@ -64,3 +62,9 @@ Arena final con pilares y el núcleo en el centro. El jefe tiene 600 de salud y 
 |---|---|---|---|
 | Juan Sebastián Salazar Sánchez | 1089935316 | juan.salazar11@utp.edu.co | juansalazar11 |
 | Juan David Rubio Suaza | 1057095093 | juan.rubio1@utp.edu.co | juanrubio1-suaza |
+
+## Pantalla de finalización
+
+Esta imagen muestra el mensaje que aparece cuando se termina la partida.
+
+![Pantalla de finalización del juego](FINAL.png)
