@@ -28,7 +28,7 @@ Notas: las mejoras (blindaje, movilidad, potencia, cargador ampliado y regenerac
 
 ### Nivel 1 — Ciudad en ruinas
 El jugador despierta entre edificios destruidos. Pocos robots exploradores y algunos de combate, recursos abundantes y la primera estación de mejoras. Se pasa de nivel eliminando a todos los robots y llegando al punto de extracción.
-![Uploading image.png…]()
+<img src="Uploading image.png" width="700">
 
 
 
