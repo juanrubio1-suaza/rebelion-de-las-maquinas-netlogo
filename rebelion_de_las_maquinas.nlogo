@@ -455,7 +455,10 @@ end
 
 ;; La cantidad de enemigos crece con la dificultad y con el nivel
 to-report escalar [n]
-  report (max (list 1 (round (n * (1 + (0.25 * (dificultad - 1))) * (1 + (0.1 * (nivel - 1)))))))
+  let factor-dificultad (1 + (0.25 * (dificultad - 1)))
+  let factor-nivel (1 + (0.1 * (nivel - 1)))
+  let cantidad (round (n * factor-dificultad * factor-nivel))
+  report max (list 1 cantidad)
 end
 
 to-report texto-historia [n]
@@ -994,8 +997,7 @@ to avanzar-robot [v]
         ]
       ]
     ]
-  ]
-end
+  ]end
 
 to comportamiento-jefe [d]
   let frac (hp / hp-max)
@@ -1327,3 +1329,634 @@ to-report texto-objetivo
   ]
   report ""
 end
+@#$#@#$#@
+GRAPHICS-WINDOW
+10
+10
+666
+506
+-1
+-1
+16.0
+1
+10
+1
+1
+1
+0
+1
+1
+1
+-20
+20
+-15
+15
+0
+0
+1
+ticks
+30.0
+
+BUTTON
+10
+515
+90
+548
+Setup
+setup
+NIL
+1
+T
+OBSERVER
+NIL
+NIL
+NIL
+NIL
+1
+
+BUTTON
+95
+515
+175
+548
+Jugar (go)
+go
+T
+1
+T
+OBSERVER
+NIL
+NIL
+NIL
+NIL
+0
+
+BUTTON
+180
+515
+260
+548
+Pausa (P)
+pausar
+NIL
+1
+T
+OBSERVER
+NIL
+P
+NIL
+NIL
+0
+
+BUTTON
+265
+515
+345
+548
+Recargar (R)
+recargar
+NIL
+1
+T
+OBSERVER
+NIL
+R
+NIL
+NIL
+0
+
+BUTTON
+350
+515
+430
+548
+Usar (E)
+interactuar
+NIL
+1
+T
+OBSERVER
+NIL
+E
+NIL
+NIL
+0
+
+BUTTON
+435
+515
+495
+548
+Rifle (1)
+cambiar-arma 1
+NIL
+1
+T
+OBSERVER
+NIL
+1
+NIL
+NIL
+0
+
+BUTTON
+500
+515
+560
+548
+Cañón (2)
+cambiar-arma 2
+NIL
+1
+T
+OBSERVER
+NIL
+2
+NIL
+NIL
+0
+
+BUTTON
+565
+515
+625
+548
+Escopeta (3)
+cambiar-arma 3
+NIL
+1
+T
+OBSERVER
+NIL
+3
+NIL
+NIL
+0
+
+BUTTON
+10
+553
+90
+586
+A  izq
+mover 270
+NIL
+1
+T
+OBSERVER
+NIL
+A
+NIL
+NIL
+0
+
+BUTTON
+95
+553
+175
+586
+W  arriba
+mover 0
+NIL
+1
+T
+OBSERVER
+NIL
+W
+NIL
+NIL
+0
+
+BUTTON
+180
+553
+260
+586
+S  abajo
+mover 180
+NIL
+1
+T
+OBSERVER
+NIL
+S
+NIL
+NIL
+0
+
+BUTTON
+265
+553
+345
+586
+D  der
+mover 90
+NIL
+1
+T
+OBSERVER
+NIL
+D
+NIL
+NIL
+0
+
+MONITOR
+680
+10
+905
+55
+Nivel
+(word nivel " - " nombre-nivel)
+17
+1
+11
+
+MONITOR
+680
+60
+790
+105
+Salud
+(word (round salud) " / " salud-max)
+17
+1
+11
+
+MONITOR
+795
+60
+905
+105
+Puntos
+puntuacion
+17
+1
+11
+
+MONITOR
+680
+110
+790
+155
+Arma
+hud-arma
+17
+1
+11
+
+MONITOR
+795
+110
+905
+155
+Munición
+hud-municion
+17
+1
+11
+
+MONITOR
+680
+160
+790
+205
+Metal
+inv-metal
+17
+1
+11
+
+MONITOR
+795
+160
+905
+205
+Energía
+inv-energia
+17
+1
+11
+
+MONITOR
+680
+210
+790
+255
+Componentes
+inv-componentes
+17
+1
+11
+
+MONITOR
+795
+210
+905
+255
+Enemigos
+count robots
+17
+1
+11
+
+MONITOR
+680
+260
+790
+305
+Eliminados
+eliminados
+17
+1
+11
+
+MONITOR
+795
+260
+905
+305
+Tiempo (s)
+floor (tiempo-juego / 30)
+17
+1
+11
+
+MONITOR
+680
+310
+905
+355
+Objetivo
+texto-objetivo
+17
+1
+11
+
+MONITOR
+680
+360
+905
+405
+Aviso
+hud-aviso
+17
+1
+11
+
+MONITOR
+680
+410
+905
+455
+Jefe final
+hud-jefe
+17
+1
+11
+
+SLIDER
+680
+460
+905
+493
+dificultad
+dificultad
+0
+3
+1
+1
+1
+NIL
+HORIZONTAL
+
+TEXTBOX
+680
+500
+905
+625
+CONTROLES\nW A S D: mover (o los botones)\nMouse: apuntar | Clic: disparar\nR: recargar | 1 2 3: armas\nE: estación o terminal | P: pausa\n\nHaz clic en el mapa para que el juego reciba el teclado.
+11
+0.0
+1
+@#$#@#$#@
+## REBELIÓN DE LAS MÁQUINAS
+
+Videojuego de acción y supervivencia (vista superior 2D) hecho en NetLogo para Programación 2, UTP Pereira, Unidad III.
+
+## HISTORIA
+
+La inteligencia artificial creada para proteger a la humanidad decidió que los humanos eran la amenaza. Las máquinas destruyeron las ciudades y tú eres uno de los últimos sobrevivientes. Debes cruzar cinco zonas controladas por la red de máquinas hasta llegar al núcleo y detener la rebelión.
+
+## CÓMO JUGAR
+
+1. Presiona **Setup** y luego **Jugar (go)**.
+2. Mover: W A S D. Apuntar: mouse. Disparar: clic izquierdo en el mapa.
+3. R recarga, 1 / 2 / 3 cambian de arma, E usa estaciones de mejora y terminales, P pausa.
+4. Gana: completar los 5 niveles y destruir al jefe. Pierde: la salud llega a 0.
+5. El deslizador **dificultad** cambia la cantidad y velocidad de los robots.
+
+## NIVELES
+
+1. Ciudad en ruinas: suelo oscuro con cuadrícula, fuegos y bordes naranja; elimina a los robots y llega al punto de extracción.
+2. Bosque contaminado: niebla, charcos tóxicos, árboles con brillo verde, oleadas y estaciones ocultas; destruye 3 sensores.
+3. Complejo industrial: zonas eléctricas con franjas de peligro, hornos y chispas, robots pesados y fábricas que generan robots; destruye 2 líneas de producción.
+4. Torre de comunicaciones: pasillos con neón cian que pulsa, robots que disparan y refuerzos periódicos; hackea 3 terminales.
+5. Núcleo de IA: suelo negro con neón violeta y magenta, núcleo que late y jefe final con 3 fases (cambia de color en cada fase).
+
+## SISTEMAS
+
+- Armas: rifle (equilibrado), cañón de energía (alto daño), escopeta de plasma (corta distancia). Munición limitada y recarga. Cada disparo tiene fogonazo.
+- Robots: dron explorador (rápido y débil), centinela de combate (estándar, dispara desde el nivel 4), titán pesado (lento y resistente), guardián (jefe). Las explosiones son más grandes cuanto más fuerte es el robot.
+- Recursos aleatorios: munición, botiquín, energía, metal y componentes. Algunos robots los sueltan al morir.
+- Estaciones de mejora (tecla E): blindaje, movilidad, potencia de armas, cargador ampliado y regeneración (hasta nivel 3 cada una). Las mejoras se conservan entre niveles.
+- IA de enemigos: calculan un campo de distancias hacia el jugador (búsqueda en anchura sobre los parches) y avanzan por el vecino con menor distancia, así rodean los obstáculos.
+- Dificultad progresiva: en cada nivel hay más robots, y los robots normales son más rápidos, resistentes y dañinos.
+@#$#@#$#@
+default
+true
+0
+Polygon -7500403 true true 150 5 40 250 150 205 260 250
+
+centinela
+true
+0
+Rectangle -7500403 true false 140 0 160 70
+Rectangle -7500403 true false 100 255 140 295
+Rectangle -7500403 true false 160 255 200 295
+Rectangle -7500403 true true 95 90 205 260
+Polygon -7500403 true true 25 90 100 80 100 170 45 195
+Polygon -7500403 true true 275 90 200 80 200 170 255 195
+Polygon -2674135 true false 25 90 5 40 50 85
+Polygon -2674135 true false 275 90 295 40 250 85
+Rectangle -7500403 true true 115 45 185 100
+Rectangle -1184463 true false 125 60 175 78
+Circle -1184463 true false 133 135 34
+Circle -16777216 true false 141 143 18
+
+circle
+false
+0
+Circle -7500403 true true 0 0 300
+
+comando
+true
+0
+Rectangle -16777216 true false 135 0 165 140
+Rectangle -16777216 true false 110 235 190 280
+Rectangle -7500403 true true 75 120 225 250
+Circle -7500403 true true 45 120 70
+Circle -7500403 true true 185 120 70
+Polygon -7500403 true true 60 160 95 140 145 95 150 125 100 185
+Polygon -7500403 true true 240 160 205 140 155 95 150 125 200 185
+Circle -955883 true false 118 82 30
+Circle -955883 true false 152 82 30
+Circle -10899396 true false 105 150 90
+Circle -16777216 false false 105 150 90
+Rectangle -1184463 true false 130 172 170 182
+
+cross
+false
+0
+Rectangle -7500403 true true 105 30 195 270
+Rectangle -7500403 true true 30 105 270 195
+
+dot
+false
+0
+Circle -7500403 true true 90 90 120
+
+dron
+true
+0
+Polygon -7500403 true true 130 130 20 40 45 20 160 120
+Polygon -7500403 true true 170 130 280 40 255 20 140 120
+Polygon -7500403 true true 130 170 20 260 45 280 160 180
+Polygon -7500403 true true 170 170 280 260 255 280 140 180
+Circle -7500403 true true 90 90 120
+Circle -16777216 true false 112 112 76
+Circle -2674135 true false 126 126 48
+Circle -1 true false 142 142 16
+Polygon -2674135 true false 150 0 128 70 172 70
+
+estacion
+false
+0
+Rectangle -7500403 true true 45 45 255 255
+Rectangle -16777216 true false 75 75 225 225
+Rectangle -7500403 true true 135 90 165 210
+Rectangle -7500403 true true 90 135 210 165
+
+fabrica
+false
+0
+Rectangle -7500403 true true 30 120 270 270
+Polygon -7500403 true true 30 120 90 60 90 120
+Polygon -7500403 true true 90 120 150 60 150 120
+Polygon -7500403 true true 150 120 210 60 210 120
+Rectangle -16777216 true false 225 30 255 120
+Rectangle -1184463 true false 60 180 100 220
+Rectangle -1184463 true false 130 180 170 220
+Rectangle -1184463 true false 200 180 240 220
+
+guardian
+false
+0
+Polygon -7500403 true true 150 0 180 65 245 20 225 95 300 110 240 150 300 190 225 205 245 280 180 235 150 300 120 235 55 280 75 205 0 190 60 150 0 110 75 95 55 20 120 65
+Circle -16777216 true false 55 55 190
+Circle -7500403 true true 75 75 150
+Circle -16777216 true false 95 95 110
+Circle -2674135 true false 115 115 70
+Circle -16777216 true false 136 136 28
+
+robot
+false
+0
+Rectangle -7500403 true true 75 105 225 255
+Rectangle -7500403 true true 105 45 195 105
+Circle -2674135 true false 117 60 24
+Circle -2674135 true false 159 60 24
+Rectangle -7500403 true true 30 120 75 225
+Rectangle -7500403 true true 225 120 270 225
+Rectangle -7500403 true true 142 15 158 45
+Rectangle -16777216 true false 105 255 135 285
+Rectangle -16777216 true false 165 255 195 285
+
+sensor
+false
+0
+Polygon -7500403 true true 150 20 40 270 260 270
+Circle -2674135 true false 110 120 80
+
+soldado
+true
+0
+Circle -7500403 true true 60 60 180
+Rectangle -1184463 true false 135 0 165 130
+Circle -13345367 true false 100 100 100
+
+square
+false
+0
+Rectangle -7500403 true true 30 30 270 270
+
+star
+false
+0
+Polygon -7500403 true true 151 1 185 108 298 108 207 175 242 282 151 216 59 282 94 175 3 108 116 108
+
+target
+false
+0
+Circle -7500403 true true 0 0 300
+Circle -16777216 true false 30 30 240
+Circle -7500403 true true 60 60 180
+Circle -16777216 true false 90 90 120
+Circle -7500403 true true 120 120 60
+
+terminal
+false
+0
+Rectangle -7500403 true true 45 45 255 195
+Rectangle -16777216 true false 70 70 230 170
+Rectangle -7500403 true true 120 195 180 240
+Rectangle -7500403 true true 75 240 225 270
+
+titan
+true
+0
+Polygon -7500403 true true 60 85 100 55 130 85 170 85 200 55 240 85 280 180 220 285 80 285 20 180
+Polygon -7500403 true false 20 180 0 100 50 90 70 150
+Polygon -7500403 true false 280 180 300 100 250 90 230 150
+Polygon -2674135 true false 100 55 115 0 130 85
+Polygon -2674135 true false 200 55 185 0 170 85
+Circle -16777216 true false 95 120 110
+Circle -2674135 true false 120 145 60
+Circle -1 true false 141 166 18
+Polygon -2674135 true false 105 95 140 108 130 120 100 112
+Polygon -2674135 true false 195 95 160 108 170 120 200 112
+
+triangle
+false
+0
+Polygon -7500403 true true 150 30 15 255 285 255
+@#$#@#$#@
+NetLogo 6.4.0
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+default
+0.0
+-0.2 0 0.0 1.0
+0.0 1 1.0 0.0
+0.2 0 0.0 1.0
+link direction
+true
+0
+Line -7500403 true 150 150 90 180
+Line -7500403 true 150 150 210 180
+@#$#@#$#@
+0
+@#$#@#$#@@#$#@#$#@
