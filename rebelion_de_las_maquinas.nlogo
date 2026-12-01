@@ -1,13 +1,13 @@
 ;; ============================================================
-;;  REBELIÓN DE LAS MÁQUINAS
-;;  Videojuego de acción y supervivencia en NetLogo
-;;  Programación 2 - UTP Pereira - Unidad III
+;;  REBELION DE LAS MAQUINAS
+;;  Videojuego de accion y supervivencia en NetLogo
+;;  Programacion 2 - UTP Pereira - Unidad III
 ;; ============================================================
 ;;  Controles: W A S D mover | mouse apuntar y clic = disparar
-;;  R recargar | 1 2 3 cambiar arma | E estación/terminal | P pausa
+;;  R recargar | 1 2 3 cambiar arma | E estacion/terminal | P pausa
 ;; ============================================================
 
-;; El orden de declaración define el orden de dibujo (lo último queda encima)
+;; El orden de declaracion define el orden de dibujo (lo ultimo queda encima)
 breed [ estaciones estacion ]
 breed [ objetivos objetivo ]
 breed [ recursos recurso ]
@@ -25,21 +25,21 @@ globals [
   salud
   salud-max
   puntuacion
-  destello              ;; parpadeo rojo al recibir daño
-  arma                  ;; 1 rifle, 2 cañón, 3 escopeta
-  cargador              ;; munición actual en cada arma
-  capacidad             ;; tamaño del cargador de cada arma
-  reserva               ;; munición de reserva de cada arma
+  destello              ;; parpadeo rojo al recibir dano
+  arma                  ;; 1 rifle, 2 canon, 3 escopeta
+  cargador              ;; municion actual en cada arma
+  capacidad             ;; tamano del cargador de cada arma
+  reserva               ;; municion de reserva de cada arma
   dano-arma
   cadencia              ;; ticks entre disparos
-  alcance               ;; distancia máxima del proyectil
+  alcance               ;; distancia maxima del proyectil
   tiempo-recarga
   enfriamiento
   recarga-restante
   inv-metal
   inv-energia
   inv-componentes
-  mejoras               ;; nivel de cada mejora: blindaje movilidad potencia cargador regeneración
+  mejoras               ;; nivel de cada mejora: blindaje movilidad potencia cargador regeneracion
   costos-metal
   costos-energia
   eliminados
@@ -168,19 +168,19 @@ to actualizar-visual
     set size (size + 0.12)
     if vida <= 0 [ die ]
   ]
-  ;; mejora de regeneración: +1 de salud por segundo y por nivel
+  ;; mejora de regeneracion: +1 de salud por segundo y por nivel
   if (item 4 mejoras) > 0 and salud > 0 [
     if (tiempo-juego mod 30) = 0 [
       set salud (min (list salud-max (salud + (item 4 mejoras))))
     ]
   ]
-  ;; ----- efectos visuales: neón, pulsos y parpadeos -----
+  ;; ----- efectos visuales: neon, pulsos y parpadeos -----
   if (tiempo-juego mod 10) = 0 [
     ;; niveles 1 y 3: fuego y chispas (parpadeo aleatorio)
     if (nivel = 1) or (nivel = 3) [
       ask patches with [ neon? ] [ set pcolor (color-base - (random-float 2.5)) ]
     ]
-    ;; niveles 4 y 5: neón que pulsa
+    ;; niveles 4 y 5: neon que pulsa
     if (nivel = 4) or (nivel = 5) [
       let k (ifelse-value ((tiempo-juego mod 20) = 0) [ 0 ] [ 2 ])
       ask patches with [ neon? ] [ set pcolor (color-base - k) ]
@@ -269,7 +269,7 @@ to fondo [c]
   ]
 end
 
-;; Suelo tecnológico: color base con líneas de cuadrícula cada 5 parches
+;; Suelo tecnologico: color base con lineas de cuadricula cada 5 parches
 to fondo-tech [c l]
   ask patches [
     ifelse ((pxcor mod 5) = 0) or ((pycor mod 5) = 0) [ set color-base l ] [ set color-base c ]
@@ -298,7 +298,7 @@ to fuegos [n c]
   ]
 end
 
-;; Borde luminoso en los obstáculos
+;; Borde luminoso en los obstaculos
 to bordes-neon [c]
   ask patches with [ obstaculo? and (any? neighbors4 with [ not obstaculo? ]) ] [
     set neon? true
@@ -324,7 +324,7 @@ to bloque [x1 y1 x2 y2 c]
   ]
 end
 
-;; Zona eléctrica con franjas amarillas y negras de peligro
+;; Zona electrica con franjas amarillas y negras de peligro
 to zona-peligro [x1 y1 x2 y2]
   ask patches with [ (pxcor >= x1) and (pxcor <= x2) and (pycor >= y1) and (pycor <= y2) and (not obstaculo?) ] [
     set peligro? true
@@ -382,7 +382,7 @@ to construir-nivel-2
   crear-enemigos 2 (escalar 2)
 end
 
-;; ---------- Nivel 3: Complejo industrial (zonas eléctricas, fábricas) ----------
+;; ---------- Nivel 3: Complejo industrial (zonas electricas, fabricas) ----------
 to construir-nivel-3
   set nombre-nivel "Complejo industrial"
   fondo-tech 2 4
@@ -430,9 +430,9 @@ to construir-nivel-4
   crear-enemigos 1 (escalar 3)
 end
 
-;; ---------- Nivel 5: Núcleo de IA (jefe final) ----------
+;; ---------- Nivel 5: Nucleo de IA (jefe final) ----------
 to construir-nivel-5
-  set nombre-nivel "Núcleo de IA"
+  set nombre-nivel "Nucleo de IA"
   fondo-tech 0 111
   bloque -9 -7 -7 -5 113
   bloque 7 -7 9 -5 113
@@ -445,7 +445,7 @@ to construir-nivel-5
   crear-estacion -14 0 false
   crear-estacion 14 -10 false
   crear-enemigos 2 (escalar 2)
-  ;; El núcleo se destruye después de derrotar al guardián.
+  ;; El nucleo se destruye despues de derrotar al guardian.
   crear-objetivo-en 0 0 "nucleo" 300
   create-robots 1 [
     iniciar-robot 4
@@ -455,53 +455,56 @@ end
 
 ;; La cantidad de enemigos crece con la dificultad y con el nivel
 to-report escalar [n]
-  report (max (list 1 (round (n * (1 + (0.25 * (dificultad - 1))) * (1 + (0.1 * (nivel - 1)))))))
+  let factor-dificultad (1 + (0.25 * (dificultad - 1)))
+  let factor-nivel (1 + (0.1 * (nivel - 1)))
+  let cantidad (round (n * factor-dificultad * factor-nivel))
+  report max (list 1 cantidad)
 end
 
 to-report texto-historia [n]
   if n = 1 [
     report (word "NIVEL 1 - CIUDAD EN RUINAS\n\n"
-      "La inteligencia artificial creada para proteger a la humanidad decidió que los humanos eran la amenaza. "
-      "En pocos días las máquinas destruyeron las ciudades. Despiertas entre los escombros: eres uno de los últimos sobrevivientes.\n\n"
-      "OBJETIVO: elimina a los robots que controlan la zona y llega al punto de extracción.\n\n"
+      "La inteligencia artificial creada para proteger a la humanidad decidio que los humanos eran la amenaza. "
+      "En pocos dias las maquinas destruyeron las ciudades. Despiertas entre los escombros: eres uno de los ultimos sobrevivientes.\n\n"
+      "OBJETIVO: elimina a los robots que controlan la zona y llega al punto de extraccion.\n\n"
       "CONTROLES: W A S D mover | Mouse apuntar y clic para disparar | R recargar | 1 2 3 cambiar de arma | "
-      "E usar estación o terminal | P pausa")
+      "E usar estacion o terminal | P pausa")
   ]
   if n = 2 [
     report (word "NIVEL 2 - BOSQUE CONTAMINADO\n\n"
-      "Escapaste de la ciudad, pero la red de máquinas te sigue el rastro: instaló sensores de vigilancia entre los árboles. "
-      "La niebla tóxica casi no deja ver y los robots llegan en oleadas.\n\n"
+      "Escapaste de la ciudad, pero la red de maquinas te sigue el rastro: instalo sensores de vigilancia entre los arboles. "
+      "La niebla toxica casi no deja ver y los robots llegan en oleadas.\n\n"
       "OBJETIVO: destruye los 3 sensores de vigilancia. Hay estaciones de mejora ocultas en el bosque.")
   ]
   if n = 3 [
     report (word "NIVEL 3 - COMPLEJO INDUSTRIAL\n\n"
-      "Los sensores te llevaron hasta la fuente del problema: una fábrica que produce sin parar las unidades de la rebelión. "
-      "Hay zonas eléctricas que hieren y robots pesados que protegen las instalaciones.\n\n"
-      "OBJETIVO: destruye las 2 líneas de producción y recupera sus componentes para llegar al núcleo.")
+      "Los sensores te llevaron hasta la fuente del problema: una fabrica que produce sin parar las unidades de la rebelion. "
+      "Hay zonas electricas que hieren y robots pesados que protegen las instalaciones.\n\n"
+      "OBJETIVO: destruye las 2 lineas de produccion y recupera sus componentes para llegar al nucleo.")
   ]
   if n = 4 [
     report (word "NIVEL 4 - TORRE DE COMUNICACIONES\n\n"
-      "Con los componentes recuperados puedes entrar a la torre que conecta a todas las máquinas con el núcleo. "
-      "Mientras la red siga activa pedirá refuerzos sin parar, y ahora los robots disparan desde lejos.\n\n"
-      "OBJETIVO: hackea las 3 terminales (acércate y presiona E) para cortar la red.")
+      "Con los componentes recuperados puedes entrar a la torre que conecta a todas las maquinas con el nucleo. "
+      "Mientras la red siga activa pedira refuerzos sin parar, y ahora los robots disparan desde lejos.\n\n"
+      "OBJETIVO: hackea las 3 terminales (acercate y presiona E) para cortar la red.")
   ]
   if n = 5 [
-    report (word "NIVEL 5 - NÚCLEO DE INTELIGENCIA ARTIFICIAL\n\n"
-      "La red está cortada. Solo queda el núcleo y su guardián: el jefe de la rebelión. No hay vuelta atrás.\n\n"
-      "OBJETIVO: derrota al guardián (tiene 3 fases) y después destruye el núcleo para detener la rebelión de las máquinas.")
+    report (word "NIVEL 5 - NUCLEO DE INTELIGENCIA ARTIFICIAL\n\n"
+      "La red esta cortada. Solo queda el nucleo y su guardian: el jefe de la rebelion. No hay vuelta atras.\n\n"
+      "OBJETIVO: derrota al guardian (tiene 3 fases) y despues destruye el nucleo para detener la rebelion de las maquinas.")
   ]
   report ""
 end
 
 to-report resumen-final [titulo]
-  let cabecera ifelse-value (titulo = "VICTORIA") ["¡VICTORIA! Destruiste el núcleo y detuviste la rebelión de las máquinas."] ["DERROTA. Las máquinas te alcanzaron."]
+  let cabecera ifelse-value (titulo = "VICTORIA") ["!VICTORIA! Destruiste el nucleo y detuviste la rebelion de las maquinas."] ["DERROTA. Las maquinas te alcanzaron."]
   report (word cabecera
-    "\n\nPuntuación final: " puntuacion
+    "\n\nPuntuacion final: " puntuacion
     "\nNivel alcanzado: " nivel " - " nombre-nivel
     "\nRobots eliminados: " eliminados
     "\nRecursos recogidos: " recogidos
     "\nTiempo de juego: " (floor (tiempo-juego / 30)) " s"
-    "\n\n¿Quieres jugar de nuevo?")
+    "\n\n?Quieres jugar de nuevo?")
 end
 
 ;; ============================================================
@@ -560,10 +563,10 @@ to dano-objetivo [d]
     set puntuacion (puntuacion + 50)
     if tipo-obj = "fabrica" [
       set inv-componentes (inv-componentes + 3)
-      avisar "Línea de producción destruida (+3 componentes)"
+      avisar "Linea de produccion destruida (+3 componentes)"
     ]
     if tipo-obj = "sensor" [ avisar "Sensor de vigilancia destruido" ]
-    if tipo-obj = "nucleo" [ avisar "¡Núcleo de IA destruido!" ]
+    if tipo-obj = "nucleo" [ avisar "!Nucleo de IA destruido!" ]
     die
   ]
 end
@@ -601,7 +604,7 @@ to generar-recursos [n]
   ]
 end
 
-;; 1 munición, 2 botiquín, 3 energía, 4 metal, 5 componentes
+;; 1 municion, 2 botiquin, 3 energia, 4 metal, 5 componentes
 to-report tipo-recurso-aleatorio
   let r random 100
   if r < 30 [ report 1 ]
@@ -634,7 +637,7 @@ end
 to aplicar-recurso [t]
   if t = 1 [
     set reserva (map [ [a b] -> a + b ] reserva [30 10 8])
-    avisar "+ Munición"
+    avisar "+ Municion"
   ]
   if t = 2 [
     set salud (min (list salud-max (salud + 40)))
@@ -642,7 +645,7 @@ to aplicar-recurso [t]
   ]
   if t = 3 [
     set inv-energia (inv-energia + 12)
-    avisar "+12 Energía"
+    avisar "+12 Energia"
   ]
   if t = 4 [
     set inv-metal (inv-metal + 12)
@@ -650,7 +653,7 @@ to aplicar-recurso [t]
   ]
   if t = 5 [
     set inv-componentes (inv-componentes + 1)
-    avisar "+1 Componente electrónico"
+    avisar "+1 Componente electronico"
   ]
 end
 
@@ -691,7 +694,7 @@ to cambiar-arma [n]
   set arma n
   set recarga-restante 0
   set enfriamiento 5
-  avisar (word "Arma: " (item (n - 1) ["Rifle de asalto" "Cañón de energía" "Escopeta de plasma"]))
+  avisar (word "Arma: " (item (n - 1) ["Rifle de asalto" "Canon de energia" "Escopeta de plasma"]))
 end
 
 to disparar
@@ -703,7 +706,7 @@ to disparar
     ifelse (item i reserva) > 0 [
       recargar
     ] [
-      avisar "Sin munición en esta arma: cambia de arma (1 2 3)"
+      avisar "Sin municion en esta arma: cambia de arma (1 2 3)"
     ]
     set enfriamiento 15
   ] [
@@ -740,7 +743,7 @@ to recargar
   let i (arma - 1)
   if (item i cargador) >= (item i capacidad) [ stop ]
   ifelse (item i reserva) <= 0 [
-    avisar "No queda munición de reserva"
+    avisar "No queda municion de reserva"
   ] [
     set recarga-restante (item i tiempo-recarga)
     avisar "Recargando..."
@@ -772,7 +775,7 @@ to dano-jugador [d]
   ]
 end
 
-;; Tecla E: terminal cercana o estación de mejoras cercana
+;; Tecla E: terminal cercana o estacion de mejoras cercana
 to interactuar
   if estado != "jugando" [ stop ]
   let term (objetivos with [ (tipo-obj = "terminal") and ((distance yo) < 2.5) ])
@@ -782,20 +785,20 @@ to interactuar
     ifelse any? estaciones with [ (distance yo) < 3 ] [
       menu-estacion
     ] [
-      avisar "No hay nada con qué interactuar aquí"
+      avisar "No hay nada con que interactuar aqui"
     ]
   ]
 end
 
-;; Menú de la estación: ofrece cada mejora con una pregunta de sí/no
-;; (responder "No" salta a la siguiente; para volver a ver el menú, presiona E otra vez)
+;; Menu de la estacion: ofrece cada mejora con una pregunta de si/no
+;; (responder "No" salta a la siguiente; para volver a ver el menu, presiona E otra vez)
 to menu-estacion
   foreach [0 1 2 3 4] [ i -> ofrecer-mejora i ]
 end
 
 to ofrecer-mejora [i]
   if (item i mejoras) < 3 [
-    let pregunta (word "ESTACIÓN DE MEJORAS\nTienes -> Metal: " inv-metal "  Energía: " inv-energia "  Componentes: " inv-componentes "\n\n¿Comprar esta mejora?\n" (texto-opcion i))
+    let pregunta (word "ESTACION DE MEJORAS\nTienes -> Metal: " inv-metal "  Energia: " inv-energia "  Componentes: " inv-componentes "\n\n?Comprar esta mejora?\n" (texto-opcion i))
     if user-yes-or-no? pregunta [ comprar i ]
   ]
 end
@@ -809,13 +812,13 @@ to-report costo-energia [i]
 end
 
 to-report texto-opcion [i]
-  let nombre (item i ["Blindaje reforzado" "Propulsores de movilidad" "Potencia de armas" "Cargador ampliado" "Regeneración"])
+  let nombre (item i ["Blindaje reforzado" "Propulsores de movilidad" "Potencia de armas" "Cargador ampliado" "Regeneracion"])
   let niv (item i mejoras)
   let extra (ifelse-value (i = 4) [" + 1 Componente"] [""])
   ifelse niv >= 3 [
-    report (word nombre " (MÁXIMO)")
+    report (word nombre " (MAXIMO)")
   ] [
-    report (word nombre " [Nv " niv "] - Metal " (costo-metal i) ", Energía " (costo-energia i) extra)
+    report (word nombre " [Nv " niv "] - Metal " (costo-metal i) ", Energia " (costo-energia i) extra)
   ]
 end
 
@@ -824,7 +827,7 @@ to comprar [i]
   let ne (costo-energia i)
   let nc (ifelse-value (i = 4) [1] [0])
   ifelse (item i mejoras) >= 3 [
-    user-message "Esa mejora ya está al máximo."
+    user-message "Esa mejora ya esta al maximo."
   ] [
     ifelse (inv-metal >= nm) and (inv-energia >= ne) and (inv-componentes >= nc) [
       set inv-metal (inv-metal - nm)
@@ -832,7 +835,7 @@ to comprar [i]
       set inv-componentes (inv-componentes - nc)
       set mejoras (replace-item i mejoras ((item i mejoras) + 1))
       aplicar-mejora i
-      user-message "¡Mejora instalada! Permanece activa el resto de la partida."
+      user-message "!Mejora instalada! Permanece activa el resto de la partida."
     ] [
       user-message "Recursos insuficientes."
     ]
@@ -868,10 +871,10 @@ to oleada [cant tp]
       move-to p
     ]
   ]
-  avisar "¡Llegan refuerzos de las máquinas!"
+  avisar "!Llegan refuerzos de las maquinas!"
 end
 
-;; tipo 1 dron explorador, 2 centinela de combate, 3 titán pesado, 4 guardián (jefe)
+;; tipo 1 dron explorador, 2 centinela de combate, 3 titan pesado, 4 guardian (jefe)
 to iniciar-robot [tp]
   let f (1 + (0.15 * (dificultad - 1)) + (0.06 * (nivel - 1)))
   set tipo tp
@@ -921,7 +924,7 @@ to iniciar-robot [tp]
     set cd-ataque 45
     set rango 99
   ]
-  ;; los robots normales se vuelven más resistentes y dañinos en cada nivel
+  ;; los robots normales se vuelven mas resistentes y daninos en cada nivel
   if tp != 4 [
     set hp (round (hp * (1 + (0.12 * (nivel - 1)))))
     set dano (dano * (1 + (0.08 * (nivel - 1))))
@@ -959,7 +962,7 @@ to comportamiento-robot [d alerta?]
   ]
 end
 
-;; Persigue usando el campo de distancias (rodea obstáculos)
+;; Persigue usando el campo de distancias (rodea obstaculos)
 to perseguir [v]
   let pp ([dist-jug] of patch-here)
   ifelse pp <= 2 [
@@ -994,17 +997,16 @@ to avanzar-robot [v]
         ]
       ]
     ]
-  ]
-end
+  ]end
 
 to comportamiento-jefe [d]
   let frac (hp / hp-max)
   let fase 1
   if frac <= 0.7 [ set fase 2 ]
   if frac <= 0.35 [ set fase 3 ]
-  ;; aviso épico al cambiar de fase
+  ;; aviso epico al cambiar de fase
   if fase > fase-jefe [
-    avisar (word "¡EL GUARDIÁN ENTRA EN FASE " fase "!")
+    avisar (word "!EL GUARDIAN ENTRA EN FASE " fase "!")
     hatch-efectos 1 [ iniciar-efecto 24 3 red ]
   ]
   set fase-jefe fase
@@ -1057,7 +1059,7 @@ end
 to morir-robot
   set eliminados (eliminados + 1)
   set puntuacion (puntuacion + (item (tipo - 1) [10 25 50 250]))
-  ;; explosión en capas
+  ;; explosion en capas
   hatch-efectos 1 [ iniciar-efecto 14 1.5 orange ]
   hatch-efectos 1 [ iniciar-efecto 9 0.8 red ]
   hatch-efectos 1 [ iniciar-efecto 20 0.5 yellow ]
@@ -1074,7 +1076,7 @@ to morir-robot
   ]
   if tipo = 4 [
     set puntuacion (puntuacion + 100)
-    avisar "Guardián derrotado. ¡Ahora destruye el núcleo!"
+    avisar "Guardian derrotado. !Ahora destruye el nucleo!"
   ]
   die
 end
@@ -1144,7 +1146,7 @@ to mover-balas-enemigas
 end
 
 ;; ============================================================
-;;  CAMPO DE DISTANCIAS (IA de persecución que rodea obstáculos)
+;;  CAMPO DE DISTANCIAS (IA de persecucion que rodea obstaculos)
 ;; ============================================================
 
 to calcular-campo
@@ -1183,13 +1185,13 @@ to eventos-nivel
     if ((tiempo-nivel mod 900) = 0) and ((count robots) < 8) [ oleada 2 1 ]
   ]
 
-  ;; Nivel 3: zonas eléctricas y fábricas que generan robots
+  ;; Nivel 3: zonas electricas y fabricas que generan robots
   if nivel = 3 [
     if (tiempo-nivel mod 30) = 0 [
       let pp ([patch-here] of yo)
       if [peligro?] of pp [
         dano-jugador 1
-        avisar "¡Zona eléctrica!"
+        avisar "!Zona electrica!"
       ]
     ]
     ask objetivos with [ tipo-obj = "fabrica" ] [
@@ -1203,7 +1205,7 @@ to eventos-nivel
     ]
   ]
 
-  ;; Nivel 4: la red pide refuerzos periódicamente
+  ;; Nivel 4: la red pide refuerzos periodicamente
   if nivel = 4 [
     if ((tiempo-nivel mod 1000) = 0) and ((count robots) < 8) [ oleada 2 2 ]
   ]
@@ -1214,7 +1216,7 @@ to comprobar-objetivo
     if (not extraccion?) and ((count robots) = 0) [
       set extraccion? true
       crear-objetivo-en 17 12 "extraccion" 0
-      avisar "¡Zona despejada! Ve al punto de extracción"
+      avisar "!Zona despejada! Ve al punto de extraccion"
     ]
     if extraccion? [
       if any? objetivos with [ (tipo-obj = "extraccion") and ((distance yo) < 1.5) ] [
@@ -1241,7 +1243,7 @@ to comprobar-objetivo
       stop
     ]
   ]
-  ;; Nivel 5: primero se derrota al guardián y después se destruye el núcleo.
+  ;; Nivel 5: primero se derrota al guardian y despues se destruye el nucleo.
   if nivel = 5 [
     let guardianes robots with [ tipo = 4 ]
     let nucleos objetivos with [ tipo-obj = "nucleo" ]
@@ -1259,7 +1261,7 @@ to completar-nivel
     set estado "victoria"
   ] [
     set salud salud-max
-    user-message (word "¡NIVEL " nivel " COMPLETADO!   (+100 puntos, salud al máximo)\n\n" (texto-historia (nivel + 1)))
+    user-message (word "!NIVEL " nivel " COMPLETADO!   (+100 puntos, salud al maximo)\n\n" (texto-historia (nivel + 1)))
     cargar-nivel (nivel + 1)
   ]
 end
@@ -1270,7 +1272,7 @@ end
 
 to-report hud-arma
   if not is-list? cargador [ report "-" ]
-  report (item (arma - 1) ["Rifle" "Cañón" "Escopeta"])
+  report (item (arma - 1) ["Rifle" "Canon" "Escopeta"])
 end
 
 to-report hud-municion
@@ -1298,7 +1300,7 @@ end
 to-report texto-objetivo
   if nivel = 1 [
     ifelse extraccion? [
-      report "Ve al punto de extracción"
+      report "Ve al punto de extraccion"
     ] [
       report (word "Elimina robots: " (count robots))
     ]
@@ -1306,13 +1308,13 @@ to-report texto-objetivo
   if nivel = 2 [
     let s (objetivos with [ tipo-obj = "sensor" ])
     ifelse any? s [
-      report (word "Sensores: " (count s) " (más cercano: " (round (min ([distance yo] of s))) ")")
+      report (word "Sensores: " (count s) " (mas cercano: " (round (min ([distance yo] of s))) ")")
     ] [
       report "Sensores destruidos"
     ]
   ]
   if nivel = 3 [
-    report (word "Líneas de producción: " (count objetivos with [ tipo-obj = "fabrica" ]))
+    report (word "Lineas de produccion: " (count objetivos with [ tipo-obj = "fabrica" ]))
   ]
   if nivel = 4 [
     report (word "Terminales hackeadas: " terminales-activas " / 3")
@@ -1320,10 +1322,641 @@ to-report texto-objetivo
   if nivel = 5 [
     let guardianes robots with [ tipo = 4 ]
     ifelse any? guardianes [
-      report "Derrota al guardián del núcleo"
+      report "Derrota al guardian del nucleo"
     ] [
-      report "Destruye el núcleo de IA"
+      report "Destruye el nucleo de IA"
     ]
   ]
   report ""
 end
+@#$#@#$#@
+GRAPHICS-WINDOW
+10
+10
+666
+506
+-1
+-1
+16.0
+1
+10
+1
+1
+1
+0
+1
+1
+1
+-20
+20
+-15
+15
+0
+0
+1
+ticks
+30.0
+
+BUTTON
+10
+515
+90
+548
+Setup
+setup
+NIL
+1
+T
+OBSERVER
+NIL
+NIL
+NIL
+NIL
+1
+
+BUTTON
+95
+515
+175
+548
+Jugar (go)
+go
+T
+1
+T
+OBSERVER
+NIL
+NIL
+NIL
+NIL
+0
+
+BUTTON
+180
+515
+260
+548
+Pausa (P)
+pausar
+NIL
+1
+T
+OBSERVER
+NIL
+P
+NIL
+NIL
+0
+
+BUTTON
+265
+515
+345
+548
+Recargar (R)
+recargar
+NIL
+1
+T
+OBSERVER
+NIL
+R
+NIL
+NIL
+0
+
+BUTTON
+350
+515
+430
+548
+Usar (E)
+interactuar
+NIL
+1
+T
+OBSERVER
+NIL
+E
+NIL
+NIL
+0
+
+BUTTON
+435
+515
+495
+548
+Rifle (1)
+cambiar-arma 1
+NIL
+1
+T
+OBSERVER
+NIL
+1
+NIL
+NIL
+0
+
+BUTTON
+500
+515
+560
+548
+Canon (2)
+cambiar-arma 2
+NIL
+1
+T
+OBSERVER
+NIL
+2
+NIL
+NIL
+0
+
+BUTTON
+565
+515
+625
+548
+Escopeta (3)
+cambiar-arma 3
+NIL
+1
+T
+OBSERVER
+NIL
+3
+NIL
+NIL
+0
+
+BUTTON
+10
+553
+90
+586
+A  izq
+mover 270
+NIL
+1
+T
+OBSERVER
+NIL
+A
+NIL
+NIL
+0
+
+BUTTON
+95
+553
+175
+586
+W  arriba
+mover 0
+NIL
+1
+T
+OBSERVER
+NIL
+W
+NIL
+NIL
+0
+
+BUTTON
+180
+553
+260
+586
+S  abajo
+mover 180
+NIL
+1
+T
+OBSERVER
+NIL
+S
+NIL
+NIL
+0
+
+BUTTON
+265
+553
+345
+586
+D  der
+mover 90
+NIL
+1
+T
+OBSERVER
+NIL
+D
+NIL
+NIL
+0
+
+MONITOR
+680
+10
+905
+55
+Nivel
+(word nivel " - " nombre-nivel)
+17
+1
+11
+
+MONITOR
+680
+60
+790
+105
+Salud
+(word (round salud) " / " salud-max)
+17
+1
+11
+
+MONITOR
+795
+60
+905
+105
+Puntos
+puntuacion
+17
+1
+11
+
+MONITOR
+680
+110
+790
+155
+Arma
+hud-arma
+17
+1
+11
+
+MONITOR
+795
+110
+905
+155
+Municion
+hud-municion
+17
+1
+11
+
+MONITOR
+680
+160
+790
+205
+Metal
+inv-metal
+17
+1
+11
+
+MONITOR
+795
+160
+905
+205
+Energia
+inv-energia
+17
+1
+11
+
+MONITOR
+680
+210
+790
+255
+Componentes
+inv-componentes
+17
+1
+11
+
+MONITOR
+795
+210
+905
+255
+Enemigos
+count robots
+17
+1
+11
+
+MONITOR
+680
+260
+790
+305
+Eliminados
+eliminados
+17
+1
+11
+
+MONITOR
+795
+260
+905
+305
+Tiempo (s)
+floor (tiempo-juego / 30)
+17
+1
+11
+
+MONITOR
+680
+310
+905
+355
+Objetivo
+texto-objetivo
+17
+1
+11
+
+MONITOR
+680
+360
+905
+405
+Aviso
+hud-aviso
+17
+1
+11
+
+MONITOR
+680
+410
+905
+455
+Jefe final
+hud-jefe
+17
+1
+11
+
+SLIDER
+680
+460
+905
+493
+dificultad
+dificultad
+0
+3
+1
+1
+1
+NIL
+HORIZONTAL
+
+TEXTBOX
+680
+500
+905
+625
+CONTROLES\nW A S D: mover (o los botones)\nMouse: apuntar | Clic: disparar\nR: recargar | 1 2 3: armas\nE: estacion o terminal | P: pausa\n\nHaz clic en el mapa para que el juego reciba el teclado.
+11
+0.0
+1
+@#$#@#$#@
+## REBELION DE LAS MAQUINAS
+
+Videojuego de accion y supervivencia (vista superior 2D) hecho en NetLogo para Programacion 2, UTP Pereira, Unidad III.
+
+## HISTORIA
+
+La inteligencia artificial creada para proteger a la humanidad decidio que los humanos eran la amenaza. Las maquinas destruyeron las ciudades y tu eres uno de los ultimos sobrevivientes. Debes cruzar cinco zonas controladas por la red de maquinas hasta llegar al nucleo y detener la rebelion.
+
+## COMO JUGAR
+
+1. Presiona **Setup** y luego **Jugar (go)**.
+2. Mover: W A S D. Apuntar: mouse. Disparar: clic izquierdo en el mapa.
+3. R recarga, 1 / 2 / 3 cambian de arma, E usa estaciones de mejora y terminales, P pausa.
+4. Gana: completar los 5 niveles y destruir al jefe. Pierde: la salud llega a 0.
+5. El deslizador **dificultad** cambia la cantidad y velocidad de los robots.
+
+## NIVELES
+
+1. Ciudad en ruinas: suelo oscuro con cuadricula, fuegos y bordes naranja; elimina a los robots y llega al punto de extraccion.
+2. Bosque contaminado: niebla, charcos toxicos, arboles con brillo verde, oleadas y estaciones ocultas; destruye 3 sensores.
+3. Complejo industrial: zonas electricas con franjas de peligro, hornos y chispas, robots pesados y fabricas que generan robots; destruye 2 lineas de produccion.
+4. Torre de comunicaciones: pasillos con neon cian que pulsa, robots que disparan y refuerzos periodicos; hackea 3 terminales.
+5. Nucleo de IA: suelo negro con neon violeta y magenta, nucleo que late y jefe final con 3 fases (cambia de color en cada fase).
+
+## SISTEMAS
+
+- Armas: rifle (equilibrado), canon de energia (alto dano), escopeta de plasma (corta distancia). Municion limitada y recarga. Cada disparo tiene fogonazo.
+- Robots: dron explorador (rapido y debil), centinela de combate (estandar, dispara desde el nivel 4), titan pesado (lento y resistente), guardian (jefe). Las explosiones son mas grandes cuanto mas fuerte es el robot.
+- Recursos aleatorios: municion, botiquin, energia, metal y componentes. Algunos robots los sueltan al morir.
+- Estaciones de mejora (tecla E): blindaje, movilidad, potencia de armas, cargador ampliado y regeneracion (hasta nivel 3 cada una). Las mejoras se conservan entre niveles.
+- IA de enemigos: calculan un campo de distancias hacia el jugador (busqueda en anchura sobre los parches) y avanzan por el vecino con menor distancia, asi rodean los obstaculos.
+- Dificultad progresiva: en cada nivel hay mas robots, y los robots normales son mas rapidos, resistentes y daninos.
+@#$#@#$#@
+default
+true
+0
+Polygon -7500403 true true 150 5 40 250 150 205 260 250
+
+centinela
+true
+0
+Rectangle -7500403 true false 140 0 160 70
+Rectangle -7500403 true false 100 255 140 295
+Rectangle -7500403 true false 160 255 200 295
+Rectangle -7500403 true true 95 90 205 260
+Polygon -7500403 true true 25 90 100 80 100 170 45 195
+Polygon -7500403 true true 275 90 200 80 200 170 255 195
+Polygon -2674135 true false 25 90 5 40 50 85
+Polygon -2674135 true false 275 90 295 40 250 85
+Rectangle -7500403 true true 115 45 185 100
+Rectangle -1184463 true false 125 60 175 78
+Circle -1184463 true false 133 135 34
+Circle -16777216 true false 141 143 18
+
+circle
+false
+0
+Circle -7500403 true true 0 0 300
+
+comando
+true
+0
+Rectangle -16777216 true false 135 0 165 140
+Rectangle -16777216 true false 110 235 190 280
+Rectangle -7500403 true true 75 120 225 250
+Circle -7500403 true true 45 120 70
+Circle -7500403 true true 185 120 70
+Polygon -7500403 true true 60 160 95 140 145 95 150 125 100 185
+Polygon -7500403 true true 240 160 205 140 155 95 150 125 200 185
+Circle -955883 true false 118 82 30
+Circle -955883 true false 152 82 30
+Circle -10899396 true false 105 150 90
+Circle -16777216 false false 105 150 90
+Rectangle -1184463 true false 130 172 170 182
+
+cross
+false
+0
+Rectangle -7500403 true true 105 30 195 270
+Rectangle -7500403 true true 30 105 270 195
+
+dot
+false
+0
+Circle -7500403 true true 90 90 120
+
+dron
+true
+0
+Polygon -7500403 true true 130 130 20 40 45 20 160 120
+Polygon -7500403 true true 170 130 280 40 255 20 140 120
+Polygon -7500403 true true 130 170 20 260 45 280 160 180
+Polygon -7500403 true true 170 170 280 260 255 280 140 180
+Circle -7500403 true true 90 90 120
+Circle -16777216 true false 112 112 76
+Circle -2674135 true false 126 126 48
+Circle -1 true false 142 142 16
+Polygon -2674135 true false 150 0 128 70 172 70
+
+estacion
+false
+0
+Rectangle -7500403 true true 45 45 255 255
+Rectangle -16777216 true false 75 75 225 225
+Rectangle -7500403 true true 135 90 165 210
+Rectangle -7500403 true true 90 135 210 165
+
+fabrica
+false
+0
+Rectangle -7500403 true true 30 120 270 270
+Polygon -7500403 true true 30 120 90 60 90 120
+Polygon -7500403 true true 90 120 150 60 150 120
+Polygon -7500403 true true 150 120 210 60 210 120
+Rectangle -16777216 true false 225 30 255 120
+Rectangle -1184463 true false 60 180 100 220
+Rectangle -1184463 true false 130 180 170 220
+Rectangle -1184463 true false 200 180 240 220
+
+guardian
+false
+0
+Polygon -7500403 true true 150 0 180 65 245 20 225 95 300 110 240 150 300 190 225 205 245 280 180 235 150 300 120 235 55 280 75 205 0 190 60 150 0 110 75 95 55 20 120 65
+Circle -16777216 true false 55 55 190
+Circle -7500403 true true 75 75 150
+Circle -16777216 true false 95 95 110
+Circle -2674135 true false 115 115 70
+Circle -16777216 true false 136 136 28
+
+robot
+false
+0
+Rectangle -7500403 true true 75 105 225 255
+Rectangle -7500403 true true 105 45 195 105
+Circle -2674135 true false 117 60 24
+Circle -2674135 true false 159 60 24
+Rectangle -7500403 true true 30 120 75 225
+Rectangle -7500403 true true 225 120 270 225
+Rectangle -7500403 true true 142 15 158 45
+Rectangle -16777216 true false 105 255 135 285
+Rectangle -16777216 true false 165 255 195 285
+
+sensor
+false
+0
+Polygon -7500403 true true 150 20 40 270 260 270
+Circle -2674135 true false 110 120 80
+
+soldado
+true
+0
+Circle -7500403 true true 60 60 180
+Rectangle -1184463 true false 135 0 165 130
+Circle -13345367 true false 100 100 100
+
+square
+false
+0
+Rectangle -7500403 true true 30 30 270 270
+
+star
+false
+0
+Polygon -7500403 true true 151 1 185 108 298 108 207 175 242 282 151 216 59 282 94 175 3 108 116 108
+
+target
+false
+0
+Circle -7500403 true true 0 0 300
+Circle -16777216 true false 30 30 240
+Circle -7500403 true true 60 60 180
+Circle -16777216 true false 90 90 120
+Circle -7500403 true true 120 120 60
+
+terminal
+false
+0
+Rectangle -7500403 true true 45 45 255 195
+Rectangle -16777216 true false 70 70 230 170
+Rectangle -7500403 true true 120 195 180 240
+Rectangle -7500403 true true 75 240 225 270
+
+titan
+true
+0
+Polygon -7500403 true true 60 85 100 55 130 85 170 85 200 55 240 85 280 180 220 285 80 285 20 180
+Polygon -7500403 true false 20 180 0 100 50 90 70 150
+Polygon -7500403 true false 280 180 300 100 250 90 230 150
+Polygon -2674135 true false 100 55 115 0 130 85
+Polygon -2674135 true false 200 55 185 0 170 85
+Circle -16777216 true false 95 120 110
+Circle -2674135 true false 120 145 60
+Circle -1 true false 141 166 18
+Polygon -2674135 true false 105 95 140 108 130 120 100 112
+Polygon -2674135 true false 195 95 160 108 170 120 200 112
+
+triangle
+false
+0
+Polygon -7500403 true true 150 30 15 255 285 255
+@#$#@#$#@
+NetLogo 6.4.0
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+@#$#@#$#@
+default
+0.0
+-0.2 0 0.0 1.0
+0.0 1 1.0 0.0
+0.2 0 0.0 1.0
+link direction
+true
+0
+Line -7500403 true 150 150 90 180
+Line -7500403 true 150 150 210 180
+@#$#@#$#@
+0
+@#$#@#$#@
