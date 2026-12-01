@@ -30,31 +30,31 @@ Notas: las mejoras (blindaje, movilidad, potencia, cargador ampliado y regenerac
 
 El jugador despierta entre edificios destruidos. Pocos robots exploradores y algunos de combate, recursos abundantes y la primera estación de mejoras. Se pasa de nivel eliminando a todos los robots y llegando al punto de extracción.
 
-![Captura del nivel 1 — Ciudad en ruinas](Nivel_1.png)
+![Captura del nivel 1 — Ciudad en ruinas](imagenes/Nivel_1.png)
 
 ### Nivel 2 — Bosque contaminado
 
 Cambia el mapa y aparece la niebla: solo se ve a corta distancia. Los robots llegan en oleadas desde los bordes, hay menos recursos y las estaciones están ocultas. Se pasa de nivel destruyendo los 3 sensores de vigilancia.
 
-![Captura del nivel 2 — Bosque contaminado](Nivel_2.png)
+![Captura del nivel 2 — Bosque contaminado](imagenes/Nivel_2.png)
 
 ### Nivel 3 — Complejo industrial
 
 Aparecen las zonas eléctricas que dañan al jugador y los robots pesados. Dos líneas de producción generan robots continuamente. Se pasa de nivel destruyendo ambas líneas y recuperando sus componentes.
 
-![Captura del nivel 3 — Complejo industrial](Nivel_3.png)
+![Captura del nivel 3 — Complejo industrial](imagenes/Nivel_3.png)
 
 ### Nivel 4 — Torre de comunicaciones
 
 El mapa se convierte en pasillos en zigzag. Los robots de combate ahora disparan a distancia y la red pide refuerzos cada cierto tiempo. Se pasa de nivel hackeando las 3 terminales (tecla `E`) para cortar la red.
 
-![Captura del nivel 4 — Torre de comunicaciones](Nivel_4.png)
+![Captura del nivel 4 — Torre de comunicaciones](imagenes/Nivel_4.png)
 
 ### Nivel 5 — Núcleo de inteligencia artificial
 
 Arena final con pilares y el núcleo en el centro. El jefe tiene 600 de salud y tres fases: persecución, ataques de proyectiles y de área, y sobrecarga (más rápido, ataca más seguido y llama refuerzos). Se gana al destruirlo.
 
-![Captura del nivel 5 — Núcleo de inteligencia artificial](Nivel_5.png)
+![Captura del nivel 5 — Núcleo de inteligencia artificial](imagenes/Nivel_5.png)
 
 ## Creadores
 
@@ -67,4 +67,4 @@ Arena final con pilares y el núcleo en el centro. El jefe tiene 600 de salud y 
 
 Esta imagen muestra el mensaje que aparece cuando se termina la partida.
 
-![Pantalla de finalización del juego](FINAL.png)
+![Pantalla de finalización del juego](imagenes/FINAL.png)
